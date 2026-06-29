@@ -1,0 +1,149 @@
+<?xml version="1.0"?>
+<robot name="balancecar_ref">
+  <!--
+    Reference URDF for a 0.8 kg desktop two-wheel balancing robot.
+
+    Coordinate convention:
+      x: forward/backward
+      y: left/right, wheel axle direction
+      z: upward
+      base link origin: midpoint of wheel axle, z=0 at wheel centers.
+      When spawning on a flat floor, set base/root z ~= wheel_radius = 0.0325 m.
+
+    Assumptions from user data:
+      total mass            = 0.800 kg
+      overall lateral width = 0.1868 m
+      body fore-aft depth   = 0.0669 m
+      overall height        = 0.1540 m
+      wheel diameter        = 0.0650 m
+      wheel width           = 0.0260 m
+
+    Mass split used here:
+      base body     = 0.700 kg
+      each wheel    = 0.050 kg
+      total         = 0.800 kg
+
+    Motor data, assumed at gearbox output / wheel shaft:
+      rated torque  = 1.0 kg.cm  = 0.098 N.m
+      stall torque  = 4.5 kg.cm  = 0.441 N.m
+      no-load speed = 366 rpm    = 38.327 rad/s
+
+    URDF joint limit below uses the physical stall torque and no-load speed.
+    For controller tuning, you may prefer a conservative limit such as
+      effort="0.20" velocity="30.0"
+    because real DC motor torque decreases with speed.
+  -->
+
+  <material name="body_blue">
+    <color rgba="0.15 0.35 0.70 1.0"/>
+  </material>
+  <material name="wheel_black">
+    <color rgba="0.02 0.02 0.02 1.0"/>
+  </material>
+
+  <link name="base">
+    <inertial>
+      <!-- Base COM is set lower than geometric center to approximate battery/electronics near the bottom. -->
+      <origin xyz="0 0 0.045" rpy="0 0 0"/>
+      <mass value="0.700"/>
+      <!-- Box approximation about base COM. Box size: 0.0669 x 0.1348 x 0.1215 m. -->
+      <inertia ixx="0.00192111" ixy="0" ixz="0"
+               iyy="0.00112221" iyz="0"
+               izz="0.00132105"/>
+    </inertial>
+    <visual>
+      <!-- Body bottom is approximately at wheel axle height; top reaches 154 mm above floor. -->
+      <origin xyz="0 0 0.06075" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0669 0.1348 0.1215"/>
+      </geometry>
+      <material name="body_blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.06075" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0669 0.1348 0.1215"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="wheel_left">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.050"/>
+      <!-- Solid cylinder approximation, radius=0.0325 m, length=0.026 m, axis along y. -->
+      <inertia ixx="0.0000160198" ixy="0" ixz="0"
+               iyy="0.0000264063" iyz="0"
+               izz="0.0000160198"/>
+    </inertial>
+    <visual>
+      <!-- URDF cylinder axis is local z; rotate +90 deg around x to align cylinder axis with y. -->
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.026"/>
+      </geometry>
+      <material name="wheel_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.026"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="wheel_right">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.050"/>
+      <inertia ixx="0.0000160198" ixy="0" ixz="0"
+               iyy="0.0000264063" iyz="0"
+               izz="0.0000160198"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.026"/>
+      </geometry>
+      <material name="wheel_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.026"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="wheel_left_joint" type="continuous">
+    <parent link="base"/>
+    <child link="wheel_left"/>
+    <origin xyz="0 0.0804 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <dynamics damping="0.001" friction="0.001"/>
+    <limit effort="0.441" velocity="38.327"/>
+  </joint>
+
+  <joint name="wheel_right_joint" type="continuous">
+    <parent link="base"/>
+    <child link="wheel_right"/>
+    <origin xyz="0 -0.0804 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <dynamics damping="0.001" friction="0.001"/>
+    <limit effort="0.441" velocity="38.327"/>
+  </joint>
+
+  <!-- Optional Gazebo-style friction hints; many parsers ignore these. -->
+  <gazebo reference="wheel_left">
+    <mu1>0.8</mu1>
+    <mu2>0.8</mu2>
+    <kp>100000</kp>
+    <kd>1</kd>
+  </gazebo>
+  <gazebo reference="wheel_right">
+    <mu1>0.8</mu1>
+    <mu2>0.8</mu2>
+    <kp>100000</kp>
+    <kd>1</kd>
+  </gazebo>
+</robot>

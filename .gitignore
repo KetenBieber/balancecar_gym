@@ -1,0 +1,5 @@
+.agents
+.claude
+.codex
+balancecar_gym.egg-info
+MUJOCO_LOG.TXT

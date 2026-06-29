@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<robot name="balancecar">
+  <!-- ========== 车身 (base link) ========== -->
+  <link name="base">
+    <inertial>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <mass value="0.5"/>
+      <!-- 绕自身 COM 的转动惯量: box 0.06×0.14×0.10 -->
+      <inertia ixx="0.0015" ixy="0" ixz="0"
+               iyy="0.0010" iyz="0"
+               izz="0.0015"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.06 0.14 0.10"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0.15 0.35 0.7 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.06 0.14 0.10"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- ========== 左轮 ========== -->
+  <link name="wheel_left">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <!-- 圆柱绕自身轴: 1/2*m*r² = 1/2*0.05*0.04² -->
+      <inertia ixx="0.00002" ixy="0" ixz="0"
+               iyy="0.00004" iyz="0"
+               izz="0.00002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.04" length="0.02"/>
+      </geometry>
+      <material name="gray">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.04" length="0.02"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- ========== 右轮 ========== -->
+  <link name="wheel_right">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="0.00002" ixy="0" ixz="0"
+               iyy="0.00004" iyz="0"
+               izz="0.00002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.04" length="0.02"/>
+      </geometry>
+      <material name="gray"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.04" length="0.02"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- ========== 左轮关节 (continuous = 无限旋转) ========== -->
+  <joint name="wheel_left_joint" type="continuous">
+    <parent link="base"/>
+    <child link="wheel_left"/>
+    <origin xyz="0 0.07 -0.05" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>          <!-- 绕 y 轴旋转 -->
+    <dynamics damping="0.001"/>
+    <limit effort="0.5" velocity="100.0"/>   <!-- 最大力矩 0.5 N·m，最大速度 100 rad/s -->
+  </joint>
+
+  <!-- ========== 右轮关节 ========== -->
+  <joint name="wheel_right_joint" type="continuous">
+    <parent link="base"/>
+    <child link="wheel_right"/>
+    <origin xyz="0 -0.07 -0.05" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <dynamics damping="0.001"/>
+    <limit effort="0.5" velocity="100.0"/>
+  </joint>
+</robot>
